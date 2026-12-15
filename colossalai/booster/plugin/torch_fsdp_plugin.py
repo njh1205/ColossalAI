@@ -487,6 +487,7 @@ class TorchFSDPPlugin(DPPluginBase):
             ignored_modules: Optional[Iterable[torch.nn.Module]] = None,
             param_init_fn: Optional[Callable[[nn.Module], None]] = None,
             sync_module_states: bool = False,
+            use_orig_params: bool = False,
             fp8_communication: bool = False,
         ):
             super().__init__()
@@ -500,6 +501,9 @@ class TorchFSDPPlugin(DPPluginBase):
                 ignored_modules=ignored_modules,
                 param_init_fn=param_init_fn,
                 sync_module_states=sync_module_states,
+                # Frozen submodules (standard for SFT recipes that freeze a tower) need use_orig_params:
+                # FSDP cannot flatten parameters with mixed requires_grad otherwise.
+                use_orig_params=use_orig_params,
             )
             self.fp8_communication = fp8_communication
             self.logger = get_dist_logger()
